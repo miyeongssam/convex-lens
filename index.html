@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>최과학 과학전문학원 | 볼록렌즈 상 작도</title>
+
+<!-- PWA: 앱으로 설치 가능하게 -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+<meta name="description" content="최과학 과학전문학원 | 고2 물리학 - 볼록렌즈 상 작도 & 포토리소그래피 시뮬레이션">
+<meta name="author" content="최과학 과학전문학원">
+
+<!-- iOS Safari 풀스크린 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="최과학 볼록렌즈">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<!-- 아이콘 -->
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+    background: #f4f6fb;
+    color: #1a2233;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: white;
+    padding: 14px 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: -0.3px; }
+  header .sub { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+  header .brand {
+    font-size: 11px;
+    opacity: 0.75;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .wrap {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 14px;
+    padding: 14px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .panel {
+    background: white;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .panel h3 {
+    margin: 0 0 10px 0;
+    font-size: 14px;
+    color: #2563eb;
+    border-bottom: 2px solid #e5e9f2;
+    padding-bottom: 6px;
+  }
+
+  .control-group { margin-bottom: 14px; }
+  .control-group label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .control-group input[type="range"] { width: 100%; }
+  .val-display {
+    display: inline-block;
+    background: #eef2ff;
+    color: #3730a3;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 13px;
+    margin-left: 6px;
+  }
+
+  .ray-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-bottom: 4px;
+    transition: background 0.15s;
+  }
+  .ray-toggle:hover { background: #f1f5f9; }
+  .ray-toggle input { margin: 0; }
+  .ray-color {
+    width: 18px; height: 4px; border-radius: 2px;
+  }
+
+  .mode-btn {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #2563eb;
+    background: white;
+    color: #2563eb;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+  .mode-btn:hover { background: #eef2ff; }
+  .mode-btn.active {
+    background: #2563eb;
+    color: white;
+  }
+
+  .preset-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .preset-btn {
+    padding: 8px 4px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .preset-btn:hover { background: #e2e8f0; }
+
+  .canvas-wrap {
+    background: white;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #fafbfd;
+    border-radius: 6px;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+
+  .info-panel {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .info-card {
+    background: white;
+    border-radius: 8px;
+    padding: 10px 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border-left: 4px solid #2563eb;
+  }
+  .info-card .lbl {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 600;
+  }
+  .info-card .val {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-top: 2px;
+  }
+  .info-card.image-type { border-left-color: #ef4444; }
+  .info-card.image-type .val { font-size: 15px; color: #b91c1c; }
+  .info-card.litho-target { border-left-color: #f59e0b; display: none; }
+  .info-card.litho-target.active { display: block; }
+  .info-card.litho-target.success { border-left-color: #10b981; background: #ecfdf5; }
+  .info-card.litho-target.success .val { color: #047857; }
+
+  .legend {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.7;
+  }
+  .legend b { color: #1e293b; }
+
+  /* 모바일 반응형 */
+  @media (max-width: 768px) {
+    header h1 { font-size: 15px; }
+    header .sub { font-size: 11px; }
+    .wrap {
+      grid-template-columns: 1fr;
+      padding: 8px;
+      gap: 8px;
+    }
+    .info-panel {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .panel { padding: 10px 12px; }
+    .panel h3 { font-size: 13px; }
+  }
+
+  /* PWA 풀스크린 안전영역 */
+  @supports (padding: env(safe-area-inset-top)) {
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+
+  /* 설치 안내 배너 */
+  #installBanner {
+    display: none;
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e3a8a;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    font-size: 13px;
+    cursor: pointer;
+    z-index: 100;
+    gap: 8px;
+    align-items: center;
+  }
+  #installBanner.show { display: inline-flex; }
+  #installBanner button {
+    background: white;
+    color: #1e3a8a;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- 앱 설치 배너 (Android Chrome 등) -->
+<div id="installBanner">
+  📱 홈 화면에 앱으로 추가할 수 있어!
+  <button id="installBtn">설치</button>
+</div>
+
+<header>
+  <div class="brand">최과학 과학전문학원</div>
+  <h1>🔬 고2-물리학-빛과 물질: 볼록렌즈 상 작도 & 포토리소그래피</h1>
+  <div class="sub">물체를 드래그해서 상의 위치·크기·종류 변화를 관찰하고, 축소 노광 원리를 이해해 보자.</div>
+</header>
+
+<div class="wrap">
+
+  <!-- 컨트롤 패널 -->
+  <div>
+    <div class="panel">
+      <h3>📏 광학 설정</h3>
+      <div class="control-group">
+        <label>초점거리 f (렌즈 성능)</label>
+        <input type="range" id="fSlider" min="60" max="220" value="120" step="2">
+      </div>
+      <div class="control-group">
+        <label>물체 크기 h</label>
+        <input type="range" id="hSlider" min="20" max="100" value="60" step="2">
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:12px;">
+      <h3>✨ 광선 작도 (3광선)</h3>
+      <label class="ray-toggle">
+        <input type="checkbox" id="ray1" checked>
+        <span class="ray-color" style="background:#ef4444"></span>
+        ① 광축 평행 → F 통과
+      </label>
+      <label class="ray-toggle">
+        <input type="checkbox" id="ray2" checked>
+        <span class="ray-color" style="background:#10b981"></span>
+        ② 렌즈 중심 → 직진
+      </label>
+      <label class="ray-toggle">
+        <input type="checkbox" id="ray3" checked>
+        <span class="ray-color" style="background:#3b82f6"></span>
+        ③ F 통과 → 광축 평행
+      </label>
+    </div>
+
+    <div class="panel" style="margin-top:12px;">
+      <h3>📍 위치 프리셋</h3>
+      <div class="preset-btns">
+        <button class="preset-btn" data-pos="3f">a &gt; 2f</button>
+        <button class="preset-btn" data-pos="2f">a = 2f</button>
+        <button class="preset-btn" data-pos="1.5f">f &lt; a &lt; 2f</button>
+        <button class="preset-btn" data-pos="0.5f">a &lt; f (허상)</button>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:12px;">
+      <h3>🏭 응용</h3>
+      <button class="mode-btn" id="lithoBtn">🔬 포토리소그래피 모드</button>
+      <div style="font-size:12px;color:#64748b;margin-top:8px;line-height:1.5;">
+        반도체 공정에서 마스크의 회로를 <b>1/4 ~ 1/5로 축소</b>해 웨이퍼에 새기는 원리!
+      </div>
+    </div>
+  </div>
+
+  <!-- 캔버스 -->
+  <div>
+    <div class="canvas-wrap">
+      <canvas id="cv" width="1080" height="520"></canvas>
+    </div>
+
+    <div class="info-panel">
+      <div class="info-card">
+        <div class="lbl">물체거리 a (항상 +)</div>
+        <div class="val" id="aOut">—</div>
+      </div>
+      <div class="info-card">
+        <div class="lbl">상거리 b (+실상 / −허상)</div>
+        <div class="val" id="bOut">—</div>
+      </div>
+      <div class="info-card">
+        <div class="lbl">배율 = 상의 크기 / 물체의 크기</div>
+        <div class="val" id="mOut">—</div>
+      </div>
+      <div class="info-card image-type">
+        <div class="lbl">상의 종류</div>
+        <div class="val" id="typeOut">—</div>
+      </div>
+      <div class="info-card litho-target" id="lithoCard">
+        <div class="lbl">🎯 리소그래피 목표</div>
+        <div class="val" id="lithoOut">배율을 1:4 또는 1:5로!</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <b>📖 사용법</b> · 녹색 화살표(물체)를 마우스로 드래그해서 좌우로 이동해 봐. 광선이 자동으로 다시 그려져.
+      허상일 때는 광선의 연장선이 점선으로 표시돼.
+      <b>리소그래피 모드</b>에서는 렌즈 = 광학계, 물체 = 마스크, 상 = 웨이퍼에 새겨질 회로 패턴이야.
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =================== 상태 ===================
+const state = {
+  f: 120,          // 초점거리 (px)
+  h: 60,           // 물체 높이 (px)
+  ax: -360,        // 물체 x좌표 (렌즈 기준, 음수 = 왼쪽)
+  dragging: false,
+  litho: false,
+  rays: { 1: true, 2: true, 3: true }
+};
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const cx = W / 2;       // 렌즈 x 위치
+const cy = H / 2 + 40;  // 광축 y 위치
+
+// =================== 물리 ===================
+// 물체거리 a (양수), 상거리 b (실상이면 양수=렌즈 오른쪽, 허상이면 음수=왼쪽)
+// 1/a + 1/b = 1/f  →  b = a*f / (a - f)
+function computeImage() {
+  const a = -state.ax;             // ax는 음수, a는 양수 거리
+  const f = state.f;
+  let b, m;
+  if (Math.abs(a - f) < 0.5) {
+    b = Infinity;
+    m = Infinity;
+  } else {
+    b = (a * f) / (a - f);
+    m = -b / a;                    // 부호: 도립이면 음수
+  }
+  return { a, b, m, f };
+}
+
+// =================== 그리기 ===================
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const { a, b, m, f } = computeImage();
+
+  // 광축
+  ctx.strokeStyle = '#94a3b8';
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(20, cy);
+  ctx.lineTo(W - 20, cy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 초점 F, 2F 표시
+  drawFocalPoints(f);
+
+  // 렌즈
+  drawLens();
+
+  // 광선 + 상
+  drawRays(a, b, m, f);
+
+  // 물체 화살표
+  drawArrow(cx + state.ax, cy, state.h, '#10b981', '물체', true);
+
+  // 상 화살표
+  drawImage(a, b, m);
+
+  // 리소그래피 라벨
+  if (state.litho) drawLithoLabels(b);
+
+  // UI 텍스트 업데이트
+  updateInfo(a, b, m, f);
+}
+
+function drawLens() {
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 2.5;
+  ctx.fillStyle = 'rgba(59,130,246,0.10)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, 14, 150, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 화살표 머리 (위/아래)
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath();
+  ctx.moveTo(cx - 6, cy - 150);
+  ctx.lineTo(cx + 6, cy - 150);
+  ctx.lineTo(cx, cy - 160);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx - 6, cy + 150);
+  ctx.lineTo(cx + 6, cy + 150);
+  ctx.lineTo(cx, cy + 160);
+  ctx.closePath();
+  ctx.fill();
+
+  // 렌즈 중심 O
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = '12px sans-serif';
+  ctx.fillText('O', cx + 6, cy + 14);
+}
+
+function drawFocalPoints(f) {
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 13px sans-serif';
+
+  [[-f, 'F'], [f, "F'"], [-2*f, '2F'], [2*f, "2F'"]].forEach(([dx, label]) => {
+    const px = cx + dx;
+    ctx.beginPath();
+    ctx.arc(px, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillText(label, px - 8, cy + 22);
+  });
+}
+
+function drawArrow(x, baseY, h, color, label, up) {
+  // up=true → 화살표가 위로 (양수 h)
+  const tipY = baseY - (up ? h : -h);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x, baseY);
+  ctx.lineTo(x, tipY);
+  ctx.stroke();
+  // 화살촉
+  const dir = up ? -1 : 1;
+  ctx.beginPath();
+  ctx.moveTo(x, tipY);
+  ctx.lineTo(x - 6, tipY + 10 * dir);
+  ctx.lineTo(x + 6, tipY + 10 * dir);
+  ctx.closePath();
+  ctx.fill();
+  if (label) {
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(label, x - 14, tipY + (up ? -8 : 18));
+  }
+}
+
+function drawImage(a, b, m) {
+  if (!isFinite(b)) return;
+  const imgH = state.h * Math.abs(m);
+  const inverted = (m < 0);     // 도립
+  const isVirtual = (b < 0);    // 허상 (렌즈 왼쪽)
+  const imgX = cx + b;          // 실상 b>0 오른쪽 / 허상 b<0 왼쪽
+
+  if (isVirtual) {
+    // 허상 - 회색 점선 화살표
+    ctx.save();
+    ctx.globalAlpha = 0.6;
+    drawDashedArrow(imgX, cy, imgH, '#9ca3af', '허상', !inverted);
+    ctx.restore();
+  } else {
+    drawArrow(imgX, cy, imgH, '#ef4444', '상', !inverted);
+  }
+}
+
+function drawDashedArrow(x, baseY, h, color, label, up) {
+  const tipY = baseY - (up ? h : -h);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(x, baseY);
+  ctx.lineTo(x, tipY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  const dir = up ? -1 : 1;
+  ctx.beginPath();
+  ctx.moveTo(x, tipY);
+  ctx.lineTo(x - 6, tipY + 10 * dir);
+  ctx.lineTo(x + 6, tipY + 10 * dir);
+  ctx.closePath();
+  ctx.fill();
+  if (label) {
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(label, x - 14, tipY + (up ? -8 : 18));
+  }
+}
+
+// =================== 광선 작도 ===================
+function drawRays(a, b, m, f) {
+  const ox = cx + state.ax;        // 물체 x
+  const oy = cy - state.h;          // 물체 끝 y
+  const isVirtual = (b < 0);
+  const imgH = state.h * Math.abs(m);
+  const inverted = (m < 0);
+  const imgY = isVirtual
+    ? cy - (inverted ? -imgH : imgH)  // 허상: 물체와 같은 쪽 위
+    : cy + (inverted ? imgH : -imgH);
+  const imgX = cx + b;
+
+  ctx.lineWidth = 1.8;
+
+  // ① 광축 평행 → 반대쪽 F'(=cx+f) 통과
+  if (state.rays[1]) {
+    drawRay1(ox, oy, f, imgX, imgY, isVirtual);
+  }
+  // ② 렌즈 중심 통과 직진
+  if (state.rays[2]) {
+    drawRay2(ox, oy, imgX, imgY, isVirtual);
+  }
+  // ③ 같은 쪽 F(=cx-f) 통과 → 광축 평행
+  if (state.rays[3]) {
+    drawRay3(ox, oy, f, imgX, imgY, isVirtual);
+  }
+}
+
+function drawRay1(ox, oy, f, imgX, imgY, isVirtual) {
+  // 물체끝 → 렌즈(같은 높이) → F' 통과 → 상끝
+  ctx.strokeStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.moveTo(ox, oy);
+  ctx.lineTo(cx, oy);             // 광축 평행
+  // 렌즈에서 F'(cx+f, cy)으로 굴절
+  const fx = cx + f;
+  // 방향 벡터: (fx-cx, cy-oy) 정규화
+  const dx = fx - cx, dy = cy - oy;
+  // 끝점: 화면 오른쪽 끝 또는 상 위치까지
+  const endX = isVirtual ? W - 20 : imgX;
+  const t = (endX - cx) / dx;
+  const endY = oy + dy * t;
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+
+  // 허상일 때 연장선 (점선) - 렌즈에서 왼쪽으로
+  if (isVirtual) {
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(cx, oy);
+    // 왼쪽으로 연장: 같은 기울기로 반대방향
+    const extT = (imgX - cx) / dx;
+    ctx.lineTo(cx + dx * extT, oy + dy * extT);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawRay2(ox, oy, imgX, imgY, isVirtual) {
+  // 물체끝 → 렌즈중심(O) → 직진 연장
+  ctx.strokeStyle = '#10b981';
+  const dx = cx - ox, dy = cy - oy;
+  ctx.beginPath();
+  ctx.moveTo(ox, oy);
+  if (isVirtual) {
+    // 실광선은 화면 오른쪽 끝까지
+    const t = (W - 20 - ox) / dx;
+    ctx.lineTo(ox + dx * t, oy + dy * t);
+    ctx.stroke();
+    // 허상 위치(왼쪽)로 연장선
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    const tExt = (imgX - ox) / dx;
+    ctx.lineTo(ox + dx * tExt, oy + dy * tExt);
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    ctx.lineTo(imgX, imgY);
+    ctx.stroke();
+  }
+}
+
+function drawRay3(ox, oy, f, imgX, imgY, isVirtual) {
+  // 물체끝 → F(cx-f) 통과 → 렌즈 → 광축 평행
+  // F의 좌표: (cx-f, cy)
+  ctx.strokeStyle = '#3b82f6';
+  const Fx = cx - f;
+
+  // 물체가 F보다 왼쪽이면 정상 광선, 안쪽이면 가상으로 처리
+  const objAtF = Math.abs(ox - Fx) < 1;
+
+  if (state.ax < -f) {
+    // 정상: 물체끝 → F 지나서 → 렌즈 도달
+    const dx = Fx - ox, dy = cy - oy;
+    // 렌즈와의 교점 (x = cx)
+    const t = (cx - ox) / dx;
+    const lensY = oy + dy * t;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(cx, lensY);
+    // 렌즈 통과 후 광축에 평행하게
+    const endX = isVirtual ? W - 20 : imgX;
+    ctx.lineTo(endX, lensY);
+    ctx.stroke();
+  } else {
+    // 허상 케이스 (물체가 F 안쪽): F를 향하는 광선이 아니라 F에서 발산하는 방향으로 그림
+    // 즉, F에서 물체끝을 향하는 방향 → 렌즈 → 광축 평행
+    const dx = ox - Fx, dy = oy - cy;
+    const t = (cx - ox) / dx;
+    const lensY = oy + dy * t;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(cx, lensY);
+    // 렌즈 통과 후 평행
+    ctx.lineTo(W - 20, lensY);
+    ctx.stroke();
+    // 연장선 (점선): 평행 광선을 렌즈 왼쪽(허상 위치)으로
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(cx, lensY);
+    ctx.lineTo(imgX, lensY);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// =================== 리소그래피 라벨 ===================
+function drawLithoLabels(b) {
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px sans-serif';
+  // 렌즈 위쪽
+  ctx.fillText('🔵 광학계(렌즈)', cx - 50, cy - 175);
+  // 물체 = 마스크
+  ctx.fillStyle = '#047857';
+  ctx.fillText('📋 마스크(회로 원본)', cx + state.ax - 50, cy + 50);
+  // 상 = 웨이퍼
+  if (isFinite(b) && b > 0) {
+    ctx.fillStyle = '#b91c1c';
+    ctx.fillText('💾 웨이퍼(축소 회로)', cx + b - 50, cy + 50);
+  }
+}
+
+// =================== UI 업데이트 ===================
+function updateInfo(a, b, m, f) {
+  document.getElementById('aOut').textContent = '+' + (a/f).toFixed(2) + ' f';
+  if (!isFinite(b)) {
+    document.getElementById('bOut').textContent = '∞';
+    document.getElementById('mOut').textContent = '∞';
+    document.getElementById('typeOut').textContent = '상이 맺히지 않음';
+  } else {
+    const bRatio = b / f;
+    const bStr = (bRatio >= 0 ? '+' : '') + bRatio.toFixed(2) + ' f';
+    document.getElementById('bOut').textContent = bStr;
+    document.getElementById('mOut').textContent = Math.abs(m).toFixed(2) + ' 배';
+    let type;
+    if (b > 0) {
+      const sizeStr = Math.abs(m) > 1.02 ? '확대' : (Math.abs(m) < 0.98 ? '축소' : '같은 크기');
+      type = `실상 · 도립 · ${sizeStr}`;
+    } else {
+      type = '허상 · 정립 · 확대';
+    }
+    document.getElementById('typeOut').textContent = type;
+  }
+
+  // 리소그래피 목표 체크
+  if (state.litho) {
+    const lithoCard = document.getElementById('lithoCard');
+    const out = document.getElementById('lithoOut');
+    if (!isFinite(b) || b < 0) {
+      lithoCard.classList.remove('success');
+      out.textContent = '실상이 맺히도록 물체를 F 바깥으로!';
+    } else {
+      const absM = Math.abs(m);
+      const ratio = 1 / absM;
+      if (Math.abs(absM - 0.25) < 0.025) {
+        lithoCard.classList.add('success');
+        out.textContent = '✅ 1:4 달성! (반도체 노광기 표준)';
+      } else if (Math.abs(absM - 0.20) < 0.025) {
+        lithoCard.classList.add('success');
+        out.textContent = '✅ 1:5 달성! (EUV 노광기 표준)';
+      } else {
+        lithoCard.classList.remove('success');
+        out.textContent = `현재 1 : ${ratio.toFixed(2)} — 1:4 또는 1:5에 맞춰봐!`;
+      }
+    }
+  }
+}
+
+// =================== 인터랙션 ===================
+function getMouseX(e) {
+  const rect = cv.getBoundingClientRect();
+  const sx = (e.clientX - rect.left) * (cv.width / rect.width);
+  return sx;
+}
+
+cv.addEventListener('mousedown', e => {
+  const mx = getMouseX(e);
+  const objX = cx + state.ax;
+  if (Math.abs(mx - objX) < 25) {
+    state.dragging = true;
+  }
+});
+window.addEventListener('mousemove', e => {
+  if (!state.dragging) return;
+  const mx = getMouseX(e);
+  let newAx = mx - cx;
+  // 제한: 렌즈에 너무 가깝지 않게, 화면 안에
+  newAx = Math.max(-cx + 30, Math.min(-15, newAx));
+  state.ax = newAx;
+  draw();
+});
+window.addEventListener('mouseup', () => state.dragging = false);
+
+// 터치 지원
+cv.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  const rect = cv.getBoundingClientRect();
+  const mx = (t.clientX - rect.left) * (cv.width / rect.width);
+  const objX = cx + state.ax;
+  if (Math.abs(mx - objX) < 30) state.dragging = true;
+});
+cv.addEventListener('touchmove', e => {
+  if (!state.dragging) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  const rect = cv.getBoundingClientRect();
+  const mx = (t.clientX - rect.left) * (cv.width / rect.width);
+  let newAx = mx - cx;
+  newAx = Math.max(-cx + 30, Math.min(-15, newAx));
+  state.ax = newAx;
+  draw();
+}, { passive: false });
+cv.addEventListener('touchend', () => state.dragging = false);
+
+// 슬라이더
+document.getElementById('fSlider').addEventListener('input', e => {
+  state.f = +e.target.value;
+  draw();
+});
+document.getElementById('hSlider').addEventListener('input', e => {
+  state.h = +e.target.value;
+  draw();
+});
+
+// 광선 토글
+[1, 2, 3].forEach(i => {
+  document.getElementById('ray' + i).addEventListener('change', e => {
+    state.rays[i] = e.target.checked;
+    draw();
+  });
+});
+
+// 프리셋 버튼
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const pos = btn.dataset.pos;
+    const f = state.f;
+    const mult = { '3f': 3, '2f': 2, '1.5f': 1.5, '0.5f': 0.5 }[pos];
+    state.ax = -f * mult;
+    // 화면 밖으로 안 나가게
+    state.ax = Math.max(-cx + 30, state.ax);
+    draw();
+  });
+});
+
+// 리소그래피 모드
+document.getElementById('lithoBtn').addEventListener('click', () => {
+  state.litho = !state.litho;
+  document.getElementById('lithoBtn').classList.toggle('active', state.litho);
+  document.getElementById('lithoCard').classList.toggle('active', state.litho);
+  // 모드 켜지면 자동으로 a = 4f 위치 (정확히 1:4 축소 실상)
+  if (state.litho) {
+    state.ax = -state.f * 4;
+    state.ax = Math.max(-cx + 30, state.ax);
+  }
+  draw();
+});
+
+// 초기 그림
+draw();
+
+// =================== PWA: Service Worker + 설치 ===================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW registration failed:', err));
+  });
+}
+
+// "앱 설치" 프롬프트 처리 (Android Chrome 등)
+let deferredPrompt = null;
+const installBanner = document.getElementById('installBanner');
+const installBtn = document.getElementById('installBtn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBanner.classList.add('show');
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBanner.classList.remove('show');
+});
+
+window.addEventListener('appinstalled', () => {
+  installBanner.classList.remove('show');
+});
+</script>
+
+</body>
+</html>
